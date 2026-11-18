@@ -12,18 +12,127 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
+model ProviderProfile {
+  id             String    @id @default(uuid())
+  userId         String    @unique
+  restaurantName String
+  description    String?   @db.Text
+  address        String    @db.Text
+  logo           String?
+  coverImage     String?
+  openingTime    DateTime? @db.Time()
+  closingTime    DateTime? @db.Time()
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean @default(false)
-  author    User    @relation(fields: [authorId], references: [id])
-  authorId  Int
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  image       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  meals       Meal[]
+}
+
+model Meal {
+  id          String  @id @default(uuid())
+  providerId  String
+  categoryId  String
+  name        String
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  image       String?
+  cuisine     String?
+  dietaryType String?
+  isAvailable Boolean @default(true)
+
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  // TODO after better auth setup
+  // provider User     @relation(fields: [providerId], references: [id])
+  category   Category    @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  reviews    Review[]
+  cartItems  CartItem[]
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  customerId      String
+  providerId      String
+  totalAmount     Decimal       @db.Decimal(10, 2)
+  deliveryAddress String        @db.Text
+  phone           String
+  paymentMethod   PaymentMethod @default(CASH_ON_DELIVERY)
+  paymentStatus   PaymentStatus @default(PENDING)
+  status          OrderStatus   @default(PLACED)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  orderItems OrderItem[]
+
+  // TODO after better auth
+  //   customer User @relation("CustomerOrders", fields: [customerId], references: [id])
+  // provider User @relation("ProviderOrders", fields: [providerId], references: [id])
+  reviews Review[]
+}
+
+model OrderItem {
+  id       String  @id @default(uuid())
+  orderId  String
+  mealId   String
+  mealName String
+  quantity Int
+  price    Decimal @db.Decimal(10, 2)
+  subtotal Decimal @db.Decimal(10, 2)
+
+  order Order @relation(fields: [orderId], references: [id])
+  meal  Meal  @relation(fields: [mealId], references: [id])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  orderId   String
+  mealId    String
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+  meal  Meal  @relation(fields: [mealId], references: [id])
+
+  @@unique([userId, orderId, mealId])
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  mealId    String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meal Meal @relation(fields: [mealId], references: [id])
+
+  @@unique([userId, mealId])
+}
+
+enum OrderStatus {
+  PLACED
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
 }
