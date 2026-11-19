@@ -161,3 +161,43 @@ add to auth.ts->
  emailAndPassword: { 
     enabled: true, 
   }, 
+
+
+
+add to auth.ts-> 
+user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                defaultValue: "USER",
+                required: false
+            },
+            phone: {
+                type: "string",
+                required: false
+            },
+            status: {
+                type: "string",
+                defaultValue: "ACTIVE",
+                required: false
+            }
+        }
+    }
+
+
+thn run->
+npx auth@latest generate
+npx prisma migrate dev 
+npx prisma generate
+
+
+add to auth.ts->
+ trustedOrigins: [process.env.APP_URL!],
+
+
+
+ add to app.ts->
+ app.use(cors({
+    origin: process.env.APP_URL || "http://localhost:3000",
+    credentials: true
+}))
