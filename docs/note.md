@@ -121,3 +121,43 @@ app.get("/", (req, res) => {
 })
 
 export default app;
+
+
+
+
+BETTER AUTH SETUP
+https://better-auth.com/docs/installation
+
+npm install better-auth
+
+add to env -> 
+BETTER_AUTH_SECRET= generate the secret
+BETTER_AUTH_URL=http://localhost:3000 # Base URL of your app
+
+
+create lib/auth.ts ->
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { prisma } from "@/lib/prisma"; // your prisma client instance
+
+export const auth = betterAuth({
+    database: prismaAdapter(prisma, {
+        provider: "postgresql", // or "mysql", "sqlite", ...etc
+    }),
+});
+
+
+run->
+npx auth@latest generate
+npx prisma migrate dev
+npx prisma generate
+
+
+add to app.ts
+app.all('/api/auth/{*any}', toNodeHandler(auth));
+
+
+add to auth.ts->
+ emailAndPassword: { 
+    enabled: true, 
+  }, 
