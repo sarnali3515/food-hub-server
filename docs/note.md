@@ -79,3 +79,45 @@ export { prisma };
 
 
 now write schema, all models
+
+thn run ->
+npx prisma mrigrate dev
+npx prisma generate
+
+thn create src/server.ts ->
+import app from "./app";
+import { prisma } from "./lib/prisma";
+
+const PORT = process.env.PORT || 5000
+
+async function main() {
+    try {
+        await prisma.$connect();
+        console.log("Connected to the database successfully");
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://localhost:${PORT}`)
+        })
+
+    } catch (error) {
+        console.log("Error", error);
+        await prisma.$disconnect();
+        process.exit(1);
+    }
+}
+
+main()
+
+
+
+
+create src/app.ts ->
+import express from "express";
+
+const app = express()
+
+app.get("/", (req, res) => {
+    res.send("Server is running...");
+})
+
+export default app;
