@@ -24,6 +24,9 @@ model ProviderProfile {
   closingTime    DateTime? @db.Time
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meals Meal[]
 }
 
 model Category {
@@ -33,7 +36,8 @@ model Category {
   image       String?
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
-  meals       Meal[]
+
+  meals Meal[]
 }
 
 model Meal {
@@ -48,14 +52,18 @@ model Meal {
   dietaryType String?
   isAvailable Boolean @default(true)
 
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  // TODO after better auth setup
-  // provider User     @relation(fields: [providerId], references: [id])
-  category   Category    @relation(fields: [categoryId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id])
+  category Category        @relation(fields: [categoryId], references: [id])
+
   orderItems OrderItem[]
   reviews    Review[]
   cartItems  CartItem[]
+
+  @@index([providerId])
+  @@index([categoryId])
 }
 
 model Order {
@@ -71,12 +79,14 @@ model Order {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  orderItems OrderItem[]
+  customer User @relation("CustomerOrders", fields: [customerId], references: [id])
+  provider User @relation("ProviderOrders", fields: [providerId], references: [id])
 
-  // TODO after better auth
-  //   customer User @relation("CustomerOrders", fields: [customerId], references: [id])
-  // provider User @relation("ProviderOrders", fields: [providerId], references: [id])
-  reviews Review[]
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  @@index([customerId])
+  @@index([providerId])
 }
 
 model OrderItem {
@@ -101,10 +111,13 @@ model Review {
   comment   String?  @db.Text
   createdAt DateTime @default(now())
 
+  user  User  @relation(fields: [userId], references: [id])
   order Order @relation(fields: [orderId], references: [id])
   meal  Meal  @relation(fields: [mealId], references: [id])
 
   @@unique([userId, orderId, mealId])
+  @@index([mealId])
+  @@index([orderId])
 }
 
 model CartItem {
@@ -115,9 +128,11 @@ model CartItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  user User @relation(fields: [userId], references: [id])
   meal Meal @relation(fields: [mealId], references: [id])
 
   @@unique([userId, mealId])
+  @@index([mealId])
 }
 
 enum OrderStatus {
@@ -138,19 +153,25 @@ enum PaymentStatus {
 }
 
 model User {
-  id            String    @id
+  id            String   @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean  @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  role          String?  @default("USER")
+  phone         String?
+  status        String?  @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  role   String? @default("USER")
-  phone  String?
-  status String? @default("ACTIVE")
+  sessions        Session[]
+  accounts        Account[]
+  providerProfile ProviderProfile?
+
+  customerOrders Order[]    @relation("CustomerOrders")
+  providerOrders Order[]    @relation("ProviderOrders")
+  reviews        Review[]
+  cartItems      CartItem[]
 
   @@unique([email])
   @@map("user")
