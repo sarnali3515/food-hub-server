@@ -4,62 +4,62 @@ import { prisma } from "./prisma";
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-    },
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
 });
 
 
 export const auth = betterAuth({
-    database: prismaAdapter(prisma, {
-        provider: "postgresql",
-    }),
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
 
-    trustedOrigins: [process.env.APP_URL!],
+  trustedOrigins: [process.env.APP_URL!],
 
-    user: {
-        additionalFields: {
-            role: {
-                type: "string",
-                defaultValue: "USER",
-                required: false
-            },
-            phone: {
-                type: "string",
-                required: false
-            },
-            status: {
-                type: "string",
-                defaultValue: "ACTIVE",
-                required: false
-            }
-        }
-    },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        defaultValue: "CUSTOMER",
+        required: false
+      },
+      phone: {
+        type: "string",
+        required: false
+      },
+      status: {
+        type: "string",
+        defaultValue: "ACTIVE",
+        required: false
+      }
+    }
+  },
 
-    emailAndPassword: {
-        enabled: true,
-        autoSignIn: false,
-        requireEmailVerification: true
-    },
+  emailAndPassword: {
+    enabled: true,
+    autoSignIn: false,
+    requireEmailVerification: true
+  },
 
-    emailVerification: {
-        sendOnSignUp: true,
-        autoSignInAfterVerification: true,
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
 
-        sendVerificationEmail: async ({ user, url, token }, request) => {
-            try {
-                const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`
-                // console.log({ user, url, token })
-                const info = await transporter.sendMail(
-                    {
-                        from: '"Food Hub",<foodhub@gmail.com',
-                        to: user.email,
-                        subject: "Please verify your email!",
-                        html: `
+    sendVerificationEmail: async ({ user, url, token }, request) => {
+      try {
+        const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`
+        // console.log({ user, url, token })
+        const info = await transporter.sendMail(
+          {
+            from: '"Food Hub",<foodhub@gmail.com>',
+            to: user.email,
+            subject: "Please verify your email!",
+            html: `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -307,24 +307,24 @@ export const auth = betterAuth({
 </body>
 </html>
 `,
-                    });
+          });
 
-                console.log("Message sent:", info.messageId)
-            } catch (error) {
-                console.error(error)
-                throw error;
-            }
+        console.log("Message sent:", info.messageId)
+      } catch (error) {
+        console.error(error)
+        throw error;
+      }
 
-        },
     },
+  },
 
-    socialProviders: {
-        google: {
-            prompt: "select_account consent",
-            accessType: "offline",
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-        },
+  socialProviders: {
+    google: {
+      prompt: "select_account consent",
+      accessType: "offline",
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
+  },
 
 });

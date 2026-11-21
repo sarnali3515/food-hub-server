@@ -152,13 +152,19 @@ enum PaymentStatus {
   PAID
 }
 
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
 model User {
   id            String   @id
   name          String
   email         String
   emailVerified Boolean  @default(false)
   image         String?
-  role          String?  @default("USER")
+  role          Role     @default(CUSTOMER)
   phone         String?
   status        String?  @default("ACTIVE")
   createdAt     DateTime @default(now())
