@@ -13,10 +13,20 @@ const createCategory = async (
 
 const getAllCategories = async ({
     search,
-    isActive
+    isActive,
+    page,
+    limit,
+    skip,
+    sortBy,
+    sortOrder
 }: {
     search?: string | undefined,
-    isActive?: boolean | undefined
+    isActive?: boolean | undefined,
+    page: number,
+    limit: number,
+    skip: number,
+    sortBy: string | undefined,
+    sortOrder: string | undefined
 }) => {
     const andConditions: CategoryWhereInput[] = []
 
@@ -48,9 +58,14 @@ const getAllCategories = async ({
 
 
     const result = await prisma.category.findMany({
+        take: limit,
+        skip,
         where: {
             AND: andConditions
-        }
+        },
+        orderBy: sortBy && sortOrder ? {
+            [sortBy]: sortOrder
+        } : { createdAt: "desc" }
     });
     return result
 }
