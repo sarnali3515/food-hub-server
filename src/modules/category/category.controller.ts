@@ -20,7 +20,23 @@ const createCategory = async (req: Request, res: Response) => {
 
 const getAllCategories = async (req: Request, res: Response) => {
     try {
-        const result = await categoryServices.getAllCategories()
+        const { search } = req.query;
+        const searchString = typeof search === 'string' ? search : undefined
+
+
+        const isActive = req.query.isActive
+            ? req.query.isActive === 'true'
+                ? true
+                : req.query.isActive === 'false'
+                    ? false
+                    : undefined
+            : undefined;
+
+        const result = await categoryServices.getAllCategories({
+            search: searchString,
+            isActive
+        })
+
         res.json({
             success: true,
             data: result
