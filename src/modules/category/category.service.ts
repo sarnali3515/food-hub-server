@@ -1,6 +1,7 @@
 import { Category } from "../../../generated/prisma/client";
 import { CategoryWhereInput } from "../../../generated/prisma/models";
 import { prisma } from "../../lib/prisma";
+import { UpdateCategoryInput } from "./category.type";
 
 const createCategory = async (
     data: Omit<Category, "id" | "createdAt">
@@ -25,8 +26,8 @@ const getAllCategories = async ({
     page: number,
     limit: number,
     skip: number,
-    sortBy: string | undefined,
-    sortOrder: string | undefined
+    sortBy: string,
+    sortOrder: string
 }) => {
     const andConditions: CategoryWhereInput[] = []
 
@@ -56,17 +57,59 @@ const getAllCategories = async ({
         })
     }
 
+    const [data, total] = await prisma.$transaction([
+        prisma.category.findMany({
+            take: limit,
+            skip,
+            where: {
+                AND: andConditions
+            },
+            orderBy: {
+                [sortBy]: sortOrder
+            }
+        }),
+        prisma.category.count({
+            where: {
+                AND: andConditions
+            },
+        })
+    ])
 
-    const result = await prisma.category.findMany({
-        take: limit,
-        skip,
-        where: {
-            AND: andConditions
-        },
-        orderBy: sortBy && sortOrder ? {
-            [sortBy]: sortOrder
-        } : { createdAt: "desc" }
-    });
+    return {
+        data,
+        meta: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    }
+}
+
+const getCategoryById = async (categoryId: string) => {
+    const result = await prisma.category.findUnique({
+        where: { id: categoryId },
+    })
+    return result
+}
+
+const updateCategory = async (
+    categoryId: string,
+    data: UpdateCategoryInput
+) => {
+    const result = await prisma.category.update({
+        where: { id: categoryId },
+        data
+    })
+    return result
+}
+
+const deleteCategory = async (categoryId: string) => {
+    const result = await prisma.category.update({
+        where: { id: categoryId },
+        data: { isActive: false },
+    })
+
     return result
 }
 
@@ -74,6 +117,9 @@ const getAllCategories = async ({
 
 export const categoryServices = {
     createCategory,
-    getAllCategories
+    getAllCategories,
+    getCategoryById,
+    updateCategory,
+    deleteCategory
 }
 
