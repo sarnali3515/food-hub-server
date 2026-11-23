@@ -19,6 +19,6 @@ app.get("/", (req, res) => {
     res.send("Server is running...");
 })
 
-app.use("/category", categoryRouter)
+app.use("/api/category", categoryRouter)
 
 export default app;

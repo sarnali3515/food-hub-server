@@ -4,6 +4,7 @@ import auth, { UserRole } from "../../middlewares/auth";
 
 const router = Router()
 
-router.post("/", auth(UserRole.CUSTOMER), categoryControllers.createCategory)
+router.post("/", auth(UserRole.ADMIN), categoryControllers.createCategory)
+router.get("/", categoryControllers.getAllCategories)
 
 export const categoryRouter = router
