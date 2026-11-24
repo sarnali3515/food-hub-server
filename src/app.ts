@@ -3,6 +3,8 @@ import { categoryRouter } from "./modules/category/category.route";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth";
 import cors from "cors"
+import { notFound } from "./middlewares/notFound";
+import errorHandler from "./middlewares/globalErrorHandler";
 
 const app = express()
 
@@ -20,5 +22,9 @@ app.get("/", (req, res) => {
 })
 
 app.use("/api/category", categoryRouter)
+
+
+app.use(notFound)
+app.use(errorHandler)
 
 export default app;

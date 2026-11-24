@@ -1,9 +1,9 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { categoryServices } from "./category.service";
 import paginationSorting from "../../helpers/paginationSorting";
 import { UpdateCategoryInput } from "./category.type";
 
-const createCategory = async (req: Request, res: Response) => {
+const createCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const result = await categoryServices.createCategory(req.body);
         res.status(201).json({
@@ -12,15 +12,11 @@ const createCategory = async (req: Request, res: Response) => {
         })
 
     } catch (error) {
-        res.status(400).json({
-            success: false,
-            error: "Failed to create Category",
-            details: error
-        })
+        next(error)
     }
 }
 
-const getAllCategories = async (req: Request, res: Response) => {
+const getAllCategories = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { search } = req.query;
         const searchString = typeof search === 'string' ? search : undefined
@@ -52,16 +48,12 @@ const getAllCategories = async (req: Request, res: Response) => {
         })
 
     } catch (error) {
-        res.status(400).json({
-            success: false,
-            error: "Failed to fetch Category",
-            details: error
-        })
+        next(error)
     }
 
 }
 
-const getCategoryById = async (req: Request, res: Response) => {
+const getCategoryById = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { categoryId } = req.params
         const result = await categoryServices.getCategoryById(categoryId as string);
@@ -78,15 +70,11 @@ const getCategoryById = async (req: Request, res: Response) => {
             data: result,
         })
     } catch (error) {
-        res.status(400).json({
-            success: false,
-            error: "Failed to retrieve Category",
-            details: error
-        })
+        next(error)
     }
 }
 
-const updateCategory = async (req: Request, res: Response) => {
+const updateCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { categoryId } = req.params
         const result = await categoryServices.updateCategory(
@@ -99,15 +87,11 @@ const updateCategory = async (req: Request, res: Response) => {
             data: result,
         })
     } catch (error) {
-        res.status(400).json({
-            success: false,
-            error: "Failed to update Category",
-            details: error
-        })
+        next(error)
     }
 }
 
-const deleteCategory = async (req: Request, res: Response) => {
+const deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { categoryId } = req.params
         const result = await categoryServices.deleteCategory(categoryId as string);
@@ -117,11 +101,7 @@ const deleteCategory = async (req: Request, res: Response) => {
             data: result,
         })
     } catch (error) {
-        res.status(400).json({
-            success: false,
-            error: "Failed to delete Category",
-            details: error
-        })
+        next(error)
     }
 }
 

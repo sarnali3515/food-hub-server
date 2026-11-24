@@ -1,4 +1,4 @@
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import nodemailer from "nodemailer";
@@ -26,7 +26,8 @@ export const auth = betterAuth({
       role: {
         type: "string",
         defaultValue: "CUSTOMER",
-        required: false
+        required: false,
+        input: true,
       },
       phone: {
         type: "string",
@@ -35,9 +36,44 @@ export const auth = betterAuth({
       status: {
         type: "string",
         defaultValue: "ACTIVE",
-        required: false
+        required: false,
+        input: false,
       }
     }
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // ADMIN block
+          if (user.role === "ADMIN") {
+            throw new APIError("BAD_REQUEST", {
+              message: "Cannot register as admin",
+            })
+          }
+          // Only CUSTOMER or PROVIDER allowed
+          if (user.role !== "CUSTOMER" && user.role !== "PROVIDER") {
+            user.role = "CUSTOMER"
+          }
+          // status lock
+          user.status = "ACTIVE"
+          return { data: user }
+        },
+        after: async (user) => {
+          // For Providers
+          if (user.role === "PROVIDER") {
+            await prisma.providerProfile.create({
+              data: {
+                userId: user.id,
+                restaurantName: user.name + "'s Kitchen",
+                address: "Please update your address",
+              },
+            })
+          }
+        },
+      },
+    },
   },
 
   emailAndPassword: {
@@ -284,7 +320,7 @@ export const auth = betterAuth({
                 font-size: 12px;
                 line-height: 1.8;
               ">
-                &copy; ${new Date().getFullYear()} Prisma Blog.
+                &copy; ${new Date().getFullYear()} Food Hub.
                 All rights reserved.
               </p>
 
