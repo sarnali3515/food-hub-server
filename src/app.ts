@@ -5,6 +5,7 @@ import { auth } from "./lib/auth";
 import cors from "cors"
 import { notFound } from "./middlewares/notFound";
 import errorHandler from "./middlewares/globalErrorHandler";
+import { providerRouter } from "./modules/provider/provider.route";
 
 const app = express()
 
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 })
 
 app.use("/api/category", categoryRouter)
+app.use("/api/providers", providerRouter)
 
 
 app.use(notFound)
