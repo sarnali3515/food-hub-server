@@ -6,6 +6,7 @@ import cors from "cors"
 import { notFound } from "./middlewares/notFound";
 import errorHandler from "./middlewares/globalErrorHandler";
 import { providerRouter } from "./modules/provider/provider.route";
+import { mealRouter } from "./modules/meal/meal.route";
 
 const app = express()
 
@@ -24,6 +25,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/category", categoryRouter)
 app.use("/api/providers", providerRouter)
+app.use("/api/meals", mealRouter)
 
 
 app.use(notFound)
