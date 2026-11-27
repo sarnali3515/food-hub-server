@@ -7,6 +7,7 @@ import { notFound } from "./middlewares/notFound";
 import errorHandler from "./middlewares/globalErrorHandler";
 import { providerRouter } from "./modules/provider/provider.route";
 import { mealRouter } from "./modules/meal/meal.route";
+import { cartRouter } from "./modules/cart/cart.route";
 
 const app = express()
 
@@ -25,7 +26,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/category", categoryRouter)
 app.use("/api/providers", providerRouter)
-app.use("/api/meals", mealRouter)
+app.use("/api/provider/meals", mealRouter)
+app.use("/api/cart", cartRouter)
 
 
 app.use(notFound)
