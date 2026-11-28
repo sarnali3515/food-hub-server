@@ -43,6 +43,11 @@ function errorHandler(err: Error, req: Request, res: Response, next: NextFunctio
         }
     }
 
+    else if (err instanceof Error) {
+        statusCode = 400
+        errorMessage = err.message
+    }
+
     res.status(statusCode);
     res.json({
         message: errorMessage,

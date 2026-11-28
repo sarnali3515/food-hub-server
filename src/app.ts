@@ -8,6 +8,7 @@ import errorHandler from "./middlewares/globalErrorHandler";
 import { providerRouter } from "./modules/provider/provider.route";
 import { mealRouter } from "./modules/meal/meal.route";
 import { cartRouter } from "./modules/cart/cart.route";
+import { orderRouter } from "./modules/order/order.route";
 
 const app = express()
 
@@ -28,6 +29,7 @@ app.use("/api/category", categoryRouter)
 app.use("/api/providers", providerRouter)
 app.use("/api/provider/meals", mealRouter)
 app.use("/api/cart", cartRouter)
+app.use("/api/order", orderRouter)
 
 
 app.use(notFound)
