@@ -3,6 +3,8 @@ import { orderService } from "./order.service";
 import { CreateOrderInput } from "./order.type";
 import paginationSorting from "../../helpers/paginationSorting";
 
+
+// ----------- CUSTOMER ORDER ------------- //
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { deliveryAddress, phone, paymentMethod } = req.body
@@ -73,7 +75,6 @@ const getOrderDetails = async (req: Request, res: Response, next: NextFunction) 
 
 }
 
-
 const cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.user?.id as string
@@ -89,9 +90,77 @@ const cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
+
+
+
+// ----------- PROVIDER ORDER ------------- //
+
+const getProviderOrders = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?.id as string
+        const { page, limit, skip, sortBy, sortOrder } = paginationSorting(req.query)
+
+        const result = await orderService.getProviderOrders({
+            userId,
+            page,
+            limit,
+            skip,
+            sortBy,
+            sortOrder
+        })
+
+        res.json({
+            success: true,
+            ...result
+        })
+
+    } catch (error) {
+        next(error)
+    }
+
+}
+
+const getProviderOrderDetails = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?.id as string
+        const { orderId } = req.params
+        const result = await orderService.getProviderOrderDetails(userId, orderId as string)
+
+        res.json({
+            success: true,
+            data: result
+        })
+
+    } catch (error) {
+        next(error)
+    }
+
+}
+
+const updateOrderStatus = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?.id as string
+        const { orderId } = req.params
+        const { status } = req.body
+
+        const result = await orderService.updateOrderStatus(userId, orderId as string, status);
+        res.json({
+            success: true,
+            message: "Order status updated successfully",
+            data: result,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
 export const orderControllers = {
     createOrder,
     getMyOrders,
     getOrderDetails,
-    cancelOrder
+    cancelOrder,
+
+    getProviderOrders,
+    getProviderOrderDetails,
+    updateOrderStatus
 }

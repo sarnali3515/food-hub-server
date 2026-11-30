@@ -1,7 +1,10 @@
 import { OrderStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { canTransition } from "./order.helpers";
 import { CreateOrderInput } from "./order.type";
 
+
+// ----------- CUSTOMER ORDER ------------- //
 const createOrder = async (
     userId: string,
     data: CreateOrderInput
@@ -89,7 +92,6 @@ const createOrder = async (
     return order;
 }
 
-
 const getMyOrders = async ({
     userId,
     page,
@@ -133,6 +135,12 @@ const getMyOrders = async ({
                                 image: true,
                                 isAvailable: true,
                                 providerId: true,
+                                provider: {
+                                    select: {
+                                        id: true,
+                                        restaurantName: true
+                                    }
+                                }
                             },
                         },
                     }
@@ -166,9 +174,6 @@ const getOrderDetails = async (userId: string, orderId: string,) => {
 
     if (!order) throw new Error("Order not found")
     if (order.customerId !== userId) throw new Error("Permission denied")
-    if (order.status !== "PLACED") {
-        throw new Error("Only PLACED orders can be cancelled")
-    }
 
     const data = await prisma.order.findUnique({
         where: {
@@ -191,6 +196,12 @@ const getOrderDetails = async (userId: string, orderId: string,) => {
                             image: true,
                             isAvailable: true,
                             providerId: true,
+                            provider: {
+                                select: {
+                                    id: true,
+                                    restaurantName: true
+                                }
+                            }
                         },
                     },
                 }
@@ -223,9 +234,161 @@ const cancelOrder = async (userId: string, orderId: string) => {
 
 
 
+
+// ----------- PROVIDER ORDER ------------- //
+
+const getProviderOrders = async ({
+    userId,
+    page,
+    limit,
+    skip,
+    sortBy,
+    sortOrder
+}: {
+    userId: string,
+    page: number,
+    limit: number,
+    skip: number,
+    sortBy: string,
+    sortOrder: string
+}) => {
+
+    const [data, total] = await prisma.$transaction([
+        prisma.order.findMany({
+            take: limit,
+            skip,
+            where: {
+                providerId: userId
+            },
+            orderBy: {
+                [sortBy]: sortOrder
+            },
+            include: {
+                orderItems: {
+                    select:
+                    {
+                        id: true,
+                        mealName: true,
+                        quantity: true,
+                        orderId: true,
+                        mealId: true,
+
+                        meal: {
+                            select: {
+                                id: true,
+                                name: true,
+                                price: true,
+                                image: true,
+                                isAvailable: true,
+                                providerId: true,
+                            },
+                        },
+                    }
+                },
+                customer: {
+                    select: {
+                        id: true,
+                        name: true,
+                        phone: true,
+                        email: true,
+                        image: true
+                    }
+                }
+            },
+        }),
+        prisma.order.count({
+            where: {
+                providerId: userId
+            },
+        })
+    ])
+
+    return {
+        data,
+        meta: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    }
+}
+
+const getProviderOrderDetails = async (userId: string, orderId: string,) => {
+
+    const data = await prisma.order.findUnique({
+        where: {
+            id: orderId
+        },
+        include: {
+            orderItems: {
+                select:
+                {
+                    id: true,
+                    mealName: true,
+                    quantity: true,
+                    orderId: true,
+                    mealId: true,
+                    meal: {
+                        select: {
+                            id: true,
+                            name: true,
+                            price: true,
+                            image: true,
+                            isAvailable: true,
+                        },
+                    },
+                }
+            },
+            customer: {
+                select: {
+                    id: true,
+                    name: true,
+                    phone: true,
+                    email: true,
+                    image: true
+                }
+            }
+        },
+    })
+
+    if (!data) throw new Error("Order not found")
+    if (data.providerId !== userId) throw new Error("Permission denied")
+
+    return data
+}
+
+const updateOrderStatus = async (userId: string, orderId: string, newStatus: string,) => {
+    const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        select: { providerId: true, status: true },
+    })
+
+    if (!order) throw new Error("Order not found")
+    if (order.providerId !== userId) throw new Error("Permission denied")
+
+    const allowed = canTransition(order.status, newStatus as OrderStatus)
+    if (!allowed) {
+        throw new Error(`Cannot change status from ${order.status} to ${newStatus}`)
+    }
+
+    const result = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: newStatus as OrderStatus },
+    })
+
+    return result
+}
+
+
+
 export const orderService = {
     createOrder,
     getMyOrders,
     getOrderDetails,
-    cancelOrder
+    cancelOrder,
+
+    getProviderOrders,
+    getProviderOrderDetails,
+    updateOrderStatus
 }
