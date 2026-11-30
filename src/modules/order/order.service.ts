@@ -167,14 +167,6 @@ const getMyOrders = async ({
 
 const getOrderDetails = async (userId: string, orderId: string,) => {
 
-    const order = await prisma.order.findUnique({
-        where: { id: orderId },
-        select: { customerId: true, status: true },
-    })
-
-    if (!order) throw new Error("Order not found")
-    if (order.customerId !== userId) throw new Error("Permission denied")
-
     const data = await prisma.order.findUnique({
         where: {
             id: orderId
@@ -208,6 +200,9 @@ const getOrderDetails = async (userId: string, orderId: string,) => {
             },
         },
     })
+
+    if (!data) throw new Error("Order not found")
+    if (data.customerId !== userId) throw new Error("Permission denied")
 
     return data
 }
@@ -380,7 +375,82 @@ const updateOrderStatus = async (userId: string, orderId: string, newStatus: str
     return result
 }
 
+// ----------- CUSTOMER ORDER ------------- //
+const getAllOrders = async ({
+    page,
+    limit,
+    skip,
+    sortBy,
+    sortOrder
+}: {
+    page: number,
+    limit: number,
+    skip: number,
+    sortBy: string,
+    sortOrder: string
+}) => {
 
+    const [data, total] = await prisma.$transaction([
+        prisma.order.findMany({
+            take: limit,
+            skip,
+            orderBy: {
+                [sortBy]: sortOrder
+            },
+            include: {
+                orderItems: {
+                    select:
+                    {
+                        id: true,
+                        mealName: true,
+                        quantity: true,
+                        orderId: true,
+                        mealId: true,
+
+                        meal: {
+                            select: {
+                                id: true,
+                                name: true,
+                                price: true,
+                                image: true,
+                                isAvailable: true,
+                                providerId: true,
+                                provider: {
+                                    select: {
+                                        id: true,
+                                        restaurantName: true,
+                                        address: true,
+                                        logo: true
+                                    }
+                                }
+                            },
+                        },
+                    }
+                },
+                customer: {
+                    select: {
+                        id: true,
+                        name: true,
+                        phone: true,
+                        email: true,
+                        image: true
+                    }
+                }
+            },
+        }),
+        prisma.order.count({})
+    ])
+
+    return {
+        data,
+        meta: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    }
+}
 
 export const orderService = {
     createOrder,
@@ -390,5 +460,7 @@ export const orderService = {
 
     getProviderOrders,
     getProviderOrderDetails,
-    updateOrderStatus
+    updateOrderStatus,
+
+    getAllOrders
 }

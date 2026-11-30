@@ -154,6 +154,31 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
     }
 }
 
+
+
+const getAllOrders = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { page, limit, skip, sortBy, sortOrder } = paginationSorting(req.query)
+
+        const result = await orderService.getAllOrders({
+            page,
+            limit,
+            skip,
+            sortBy,
+            sortOrder
+        })
+
+        res.json({
+            success: true,
+            ...result
+        })
+
+    } catch (error) {
+        next(error)
+    }
+
+}
+
 export const orderControllers = {
     createOrder,
     getMyOrders,
@@ -162,5 +187,7 @@ export const orderControllers = {
 
     getProviderOrders,
     getProviderOrderDetails,
-    updateOrderStatus
+    updateOrderStatus,
+
+    getAllOrders
 }

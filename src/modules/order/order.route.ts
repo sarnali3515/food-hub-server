@@ -4,6 +4,7 @@ import { orderControllers } from "./order.controller"
 
 const router = Router()
 const providerRouter = Router()
+const adminRouter = Router()
 
 // ----------- CUSTOMER ORDER ------------- //
 router.post("/", auth(UserRole.CUSTOMER), orderControllers.createOrder)
@@ -17,5 +18,9 @@ providerRouter.get("/", auth(UserRole.PROVIDER), orderControllers.getProviderOrd
 providerRouter.get("/:orderId", auth(UserRole.PROVIDER), orderControllers.getProviderOrderDetails)
 providerRouter.patch("/:orderId", auth(UserRole.PROVIDER), orderControllers.updateOrderStatus)
 
+// ----------- ALL ORDER (ADMIN) ------------- //
+adminRouter.get("/", auth(UserRole.ADMIN), orderControllers.getAllOrders)
+
 export const orderRouter = router
 export const providerOrderRouter = providerRouter
+export const adminOrderRouter = adminRouter
