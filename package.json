@@ -7,6 +7,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "npx tsx watch src/server.ts",
+    "build": "tsc",
+    "postinstall": "prisma generate",
     "seed:admin": "npx tsx src/scripts/seedAdmin.ts"
   },
   "author": "",
