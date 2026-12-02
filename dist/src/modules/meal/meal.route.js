@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { mealControllers } from "./meal.controller.js";
+import auth, { UserRole } from "../../middlewares/auth.js";
+const router = Router();
+router.post("/", auth(UserRole.PROVIDER), mealControllers.createMeal);
+router.get("/", mealControllers.getAllMeals);
+router.get("/:mealId", mealControllers.getMealById);
+router.patch("/:mealId", auth(UserRole.PROVIDER), mealControllers.updateMeal);
+router.delete("/:mealId", auth(UserRole.PROVIDER), mealControllers.deleteMeal);
+export const mealRouter = router;

@@ -2,12 +2,12 @@
   "name": "food-hub-server",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx tsx watch src/server.ts",
-    "build": "tsc",
+    "dev": "npx tsx watch src/local-server.ts",
+    "build": "tsc && tsc-alias --resolve-full-paths --resolve-full-extension .js",
     "postinstall": "prisma generate",
     "seed:admin": "npx tsx src/scripts/seedAdmin.ts"
   },
@@ -19,6 +19,7 @@
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
+    "tsc-alias": "^1.9.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },

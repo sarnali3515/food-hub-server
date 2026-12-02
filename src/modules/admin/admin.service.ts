@@ -1,5 +1,6 @@
 import { UserWhereInput } from "../../../generated/prisma/models"
 import { prisma } from "../../lib/prisma"
+import { Role } from "../../../generated/prisma/enums";
 
 const getAllUsers = async ({
     search,
@@ -48,7 +49,7 @@ const getAllUsers = async ({
     }
 
     if (role) {
-        andConditions.push({ role: role })
+        andConditions.push({ role: role as Role })
     }
     if (status) {
         andConditions.push({ status })
