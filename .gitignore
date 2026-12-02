@@ -5,7 +5,7 @@ node_modules
 /generated/prisma
 # /dist
 .vscode/
-
+*.dump
 
 .DS_Store
 
