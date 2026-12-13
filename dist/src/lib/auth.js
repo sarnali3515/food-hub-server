@@ -3,89 +3,89 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma.js";
 import nodemailer from "nodemailer";
 const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-    },
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
 });
 export const auth = betterAuth({
-    database: prismaAdapter(prisma, {
-        provider: "postgresql",
-    }),
-    trustedOrigins: [process.env.APP_URL],
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  trustedOrigins: [process.env.APP_URL],
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        defaultValue: "CUSTOMER",
+        required: false,
+        input: true,
+      },
+      phone: {
+        type: "string",
+        required: false
+      },
+      status: {
+        type: "string",
+        defaultValue: "ACTIVE",
+        required: false,
+        input: false,
+      }
+    }
+  },
+  databaseHooks: {
     user: {
-        additionalFields: {
-            role: {
-                type: "string",
-                defaultValue: "CUSTOMER",
-                required: false,
-                input: true,
-            },
-            phone: {
-                type: "string",
-                required: false
-            },
-            status: {
-                type: "string",
-                defaultValue: "ACTIVE",
-                required: false,
-                input: false,
-            }
-        }
-    },
-    databaseHooks: {
-        user: {
-            create: {
-                before: async (user) => {
-                    // ADMIN block
-                    if (user.role === "ADMIN") {
-                        throw new APIError("BAD_REQUEST", {
-                            message: "Cannot register as admin",
-                        });
-                    }
-                    // Only CUSTOMER or PROVIDER allowed
-                    if (user.role !== "CUSTOMER" && user.role !== "PROVIDER") {
-                        user.role = "CUSTOMER";
-                    }
-                    // status lock
-                    user.status = "ACTIVE";
-                    return { data: user };
-                },
-                after: async (user) => {
-                    // For Providers
-                    if (user.role === "PROVIDER") {
-                        await prisma.providerProfile.create({
-                            data: {
-                                userId: user.id,
-                                restaurantName: user.name + "'s Kitchen",
-                                address: "Please update your address",
-                            },
-                        });
-                    }
-                },
-            },
+      create: {
+        before: async (user) => {
+          // ADMIN block
+          if (user.role === "ADMIN") {
+            throw new APIError("BAD_REQUEST", {
+              message: "Cannot register as admin",
+            });
+          }
+          // Only CUSTOMER or PROVIDER allowed
+          if (user.role !== "CUSTOMER" && user.role !== "PROVIDER") {
+            user.role = "CUSTOMER";
+          }
+          // status lock
+          user.status = "ACTIVE";
+          return { data: user };
         },
+        after: async (user) => {
+          // For Providers
+          if (user.role === "PROVIDER") {
+            await prisma.providerProfile.create({
+              data: {
+                userId: user.id,
+                restaurantName: user.name + "'s Kitchen",
+                address: "Please update your address",
+              },
+            });
+          }
+        },
+      },
     },
-    emailAndPassword: {
-        enabled: true,
-        autoSignIn: false,
-        requireEmailVerification: true
-    },
-    emailVerification: {
-        sendOnSignUp: true,
-        autoSignInAfterVerification: true,
-        sendVerificationEmail: async ({ user, url, token }, request) => {
-            try {
-                const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`;
-                // console.log({ user, url, token })
-                const info = await transporter.sendMail({
-                    from: '"Food Hub",<foodhub@gmail.com>',
-                    to: user.email,
-                    subject: "Please verify your email!",
-                    html: `
+  },
+  emailAndPassword: {
+    enabled: true,
+    autoSignIn: false,
+    requireEmailVerification: true
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url, token }, request) => {
+      try {
+        const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`;
+        // console.log({ user, url, token })
+        const info = await transporter.sendMail({
+          from: '"Food Hub",<foodhub@gmail.com>',
+          to: user.email,
+          subject: "Please verify your email!",
+          html: `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -333,21 +333,21 @@ export const auth = betterAuth({
 </body>
 </html>
 `,
-                });
-                console.log("Message sent:", info.messageId);
-            }
-            catch (error) {
-                console.error(error);
-                throw error;
-            }
-        },
+        });
+        console.log("Message sent:", info.messageId);
+      }
+      catch (error) {
+        console.error(error);
+        throw error;
+      }
     },
-    socialProviders: {
-        google: {
-            prompt: "select_account consent",
-            accessType: "offline",
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        },
+  },
+  socialProviders: {
+    google: {
+      prompt: "select_account consent",
+      accessType: "offline",
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     },
+  },
 });

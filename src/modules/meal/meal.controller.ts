@@ -136,10 +136,25 @@ const deleteMeal = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
+const getProviderMeals = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user!.id;
+        const result = await mealService.getProviderMeals(userId);
+
+        res.json({
+            success: true,
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const mealControllers = {
     createMeal,
     getAllMeals,
     getMealById,
+    getProviderMeals,
     updateMeal,
     deleteMeal
 }

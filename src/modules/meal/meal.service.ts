@@ -241,12 +241,30 @@ const deleteMeal = async (
     return result
 }
 
+const getProviderMeals = async (userId: string) => {
+    const profile = await prisma.providerProfile.findUnique({
+        where: { userId },
+        select: { id: true },
+    });
 
+    if (!profile) {
+        throw new Error("Provider profile not found. Please complete your profile.");
+    }
+
+    return prisma.meal.findMany({
+        where: { providerId: profile.id },
+        include: {
+            category: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: "desc" },
+    });
+};
 
 export const mealService = {
     createMeal,
     getAllMeals,
     getMealById,
+    getProviderMeals,
     updateMeal,
     deleteMeal
 }

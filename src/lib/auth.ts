@@ -67,7 +67,7 @@ export const auth = betterAuth({
               data: {
                 userId: user.id,
                 restaurantName: user.name + "'s Kitchen",
-                address: "Please update your address",
+                address: "Address not found",
               },
             })
           }
