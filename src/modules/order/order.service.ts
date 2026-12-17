@@ -11,7 +11,12 @@ const createOrder = async (
 ) => {
 
     const cartItems = await prisma.cartItem.findMany({
-        where: { userId },
+        where: {
+            userId,
+            ...(data.items && data.items.length > 0
+                ? { id: { in: data.items } }
+                : {}),
+        },
         include: {
             meal: {
                 select: {
@@ -35,7 +40,6 @@ const createOrder = async (
         throw new Error("Cart is empty")
     }
 
-
     // meal validation
     for (const item of cartItems) {
         if (!item.meal.isAvailable) {
@@ -46,14 +50,13 @@ const createOrder = async (
         }
     }
 
-    // one provider only
+    // one provider only 
     const providerIds = new Set(cartItems.map(i => i.meal.provider.userId))
     if (providerIds.size > 1) {
         throw new Error("Cart contains items from multiple providers")
     }
 
     const providerUserId = cartItems[0].meal.provider.userId
-
 
     const totalAmount = cartItems.reduce(
         (sum, item) => sum + Number(item.meal.price) * item.quantity,
@@ -64,7 +67,7 @@ const createOrder = async (
         const created = await tx.order.create({
             data: {
                 customerId: userId,
-                providerId: providerUserId,   // User.id
+                providerId: providerUserId,
                 totalAmount,
                 deliveryAddress: data.deliveryAddress,
                 phone: data.phone,
@@ -84,11 +87,17 @@ const createOrder = async (
             include: { orderItems: true },
         })
 
-        // Clear cart
-        await tx.cartItem.deleteMany({ where: { userId } })
+        // clear only the ordered cart items (not the whole cart)
+        await tx.cartItem.deleteMany({
+            where: {
+                userId,
+                id: { in: cartItems.map(i => i.id) },
+            },
+        })
 
         return created
     })
+
     return order;
 }
 

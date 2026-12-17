@@ -7,7 +7,7 @@ import paginationSorting from "../../helpers/paginationSorting";
 // ----------- CUSTOMER ORDER ------------- //
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { deliveryAddress, phone, paymentMethod } = req.body
+        const { deliveryAddress, phone, paymentMethod, items } = req.body
 
         if (!deliveryAddress || typeof deliveryAddress !== "string") {
             return res.status(400).json({ success: false, message: "deliveryAddress is required" })
@@ -20,9 +20,10 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             deliveryAddress: deliveryAddress.trim(),
             phone: phone.trim(),
             ...(paymentMethod && { paymentMethod }),
+            ...(Array.isArray(items) && items.length > 0 && { items }),
         }
 
-        const result = await orderService.createOrder(req.user!.id as string, req.body);
+        const result = await orderService.createOrder(req.user!.id as string, data);
 
         res.status(201).json({
             success: true,

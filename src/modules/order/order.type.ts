@@ -4,6 +4,7 @@ export type CreateOrderInput = {
     deliveryAddress: string
     phone: string
     paymentMethod?: "CASH_ON_DELIVERY"
+    items?: string[]
 }
 
 export type OrderFilterInput = {
