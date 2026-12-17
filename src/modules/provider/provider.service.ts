@@ -104,14 +104,20 @@ const getProviderById = async (providerId: string) => {
                     name: true,
                     email: true,
                     image: true,
-                    status: true,   // for suspended check
+                    status: true,
                 },
             },
             meals: {
-                where: { isAvailable: true },   // only available meals
+                where: { isAvailable: true },
                 include: {
                     category: {
                         select: { id: true, name: true },
+                    },
+                    _count: {
+                        select: { reviews: true },
+                    },
+                    reviews: {
+                        select: { rating: true },
                     },
                 },
                 orderBy: { createdAt: "desc" },

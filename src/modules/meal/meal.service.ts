@@ -124,12 +124,8 @@ const getAllMeals = async ({
         prisma.meal.findMany({
             take: limit,
             skip,
-            where: {
-                AND: andConditions
-            },
-            orderBy: {
-                [sortBy]: sortOrder
-            },
+            where: { AND: andConditions },
+            orderBy: { [sortBy]: sortOrder },
             include: {
                 category: { select: { id: true, name: true } },
                 provider: {
@@ -140,24 +136,38 @@ const getAllMeals = async ({
                         address: true,
                     },
                 },
+                _count: { select: { reviews: true } },
+                reviews: { select: { rating: true } },
             },
         }),
-        prisma.meal.count({
-            where: {
-                AND: andConditions
-            },
-        })
-    ])
+        prisma.meal.count({ where: { AND: andConditions } }),
+    ]);
+
+    const mealsWithRating = data.map((meal) => {
+        const reviews = meal.reviews || [];
+        const averageRating =
+            reviews.length > 0
+                ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+                : 0;
+
+        const { reviews: _reviews, ...rest } = meal;
+
+        return {
+            ...rest,
+            rating: Number(averageRating.toFixed(1)),
+            reviewCount: meal._count.reviews,
+        };
+    });
 
     return {
-        data,
+        data: mealsWithRating,
         meta: {
             total,
             page,
             limit,
-            totalPages: Math.ceil(total / limit)
-        }
-    }
+            totalPages: Math.ceil(total / limit),
+        },
+    };
 }
 
 const getMealById = async (mealId: string) => {
@@ -172,7 +182,7 @@ const getMealById = async (mealId: string) => {
                     logo: true,
                     address: true,
                 },
-            }
+            },
         },
     })
     return result

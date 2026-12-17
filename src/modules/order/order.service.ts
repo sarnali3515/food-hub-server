@@ -207,6 +207,15 @@ const getOrderDetails = async (userId: string, orderId: string,) => {
                     },
                 }
             },
+            reviews: {
+                select: {
+                    id: true,
+                    mealId: true,
+                    rating: true,
+                    comment: true,
+                    createdAt: true,
+                },
+            },
         },
     })
 
