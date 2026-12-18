@@ -14,10 +14,15 @@ import { adminUserRouter } from "./modules/admin/admin.route.js";
 
 const app = express()
 
+const allowedOrigins = [
+    "http://localhost:3000",
+    "https://foodelia.vercel.app",
+];
+
 app.use(cors({
-    origin: process.env.APP_URL || "http://localhost:3000",
-    credentials: true
-}))
+    origin: allowedOrigins,
+    credentials: true,
+}));
 
 app.all('/api/auth/{*any}', toNodeHandler(auth));
 

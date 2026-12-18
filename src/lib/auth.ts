@@ -21,7 +21,10 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
 
-  trustedOrigins: [process.env.APP_URL!],
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://foodelia.vercel.app",
+  ],
 
   user: {
     additionalFields: {
